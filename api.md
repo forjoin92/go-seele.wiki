@@ -62,7 +62,6 @@ Currently, there are several RPCs with different namespaces：
   - [GetBlockTransactionCount](#getblocktransactioncount)
   - [GetTransactionByBlockIndex](#gettransactionbyblockindex)
   - [GetTransactionByHash](#gettransactionbyhash)
-  - [GetPendingTransactions](#getpendingtransactions)
   - [GetReceiptByTxHash](#getreceiptbytxhash)
   - [GetDebtByHash](#getdebtbyhash)
 - [network](#network)
@@ -932,51 +931,6 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"txpool_getTransactionByHash","pa
         },
         "txIndex": 1
     }
-}
-```
-***
-
-#### GetPendingTransactions
-This method is used to obtain all the pending state transactions.
-
-| Type | Template|
-|-------|-------|
-| RPC | `{"jsonrpc":"2.0","method":"txpool.GetPendingTransactions","params":[string],"id":1}` |
-
-##### Parameters
-none
-
-##### Returns
-
-- `accountNonce`:`unit64` - account nonce
-- `amount`:`Int` - transaction amount
-- `from`:`string` - transaction provider
-- `to`:`string` - transaction receiver
-- `hash`:`string` - transaction hash
-- `payload`:`array` - transaction payload
-- `timestamp`:`string` - transaction timestamp
-
-##### Example
-```js
-// Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"txpool.GetPendingTransactions","params":[""],"id":1}' url
-
-// Result
-{
-    "jsonrpc": "2.0",
-    "id": 1,
-    "result": [
-        {
-            "accountNonce": 0,
-            "amount": 20000000000,
-            "from": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-            "hash": "0x033d3e6d8e01260806ee06e4757708b54aca6b2727a8134a06071655388f8ce0",
-            "payload": "",
-            "timestamp": 1527573495023217300,
-            "to": "0x23ddfb54a488f906cdb9cbd257eac5663a4c74ba25619bb902651602a4491be4ce437907fcc567b31be6746a014931f4670ac116c0010e5beb28b0dce2c6eaad"
-        }
-    ]
-    
 }
 ```
 ***
