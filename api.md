@@ -74,7 +74,7 @@ Currently, there are several RPCs with different namespaces：
 - [miner](#miner)
   - [Start](#start)
   - [Stop](#stop)
-  - [Status](#Status)
+  - [Status](#status)
   - [GetCoinbase](#getcoinbase)
   - [SetThreads](#setthreads)
   - [SetCoinbase](#setcoinbase)
