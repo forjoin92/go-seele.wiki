@@ -1047,7 +1047,7 @@ This method returns the information of peer nodes.
 | Type | Template|
 |-------|-------|
 | Console | `client.exe peersinfo -a <rpc address>` |
-| RPC | `{"jsonrpc":"2.0","method":"network_getPeerCount","params":[],"id":2}` |
+| RPC | `{"jsonrpc":"2.0","method":"network_getPeersInfo","params":[],"id":2}` |
 
 ##### Parameters
 
@@ -1073,54 +1073,50 @@ client.exe getpeersinfo
 
 // Result
 [
-    {
-        "caps": [
-            "seele/1"
-        ],
-        "id": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831",
-        "network": {
-            "localAddress": "127.0.0.1:39007",
-            "remoteAddress": "127.0.0.1:61137"
-        },
-        "protocols": {
-            "seele": {
-                "difficulty": 8000000,
-                "head": "5ac094fbbb5649b0087dec672820188f3da9f930500c8abe3f782be0416b0a2b",
-                "version": 1
-            }
-        },
-        "shard": 2
-    }
+	{
+		"caps": [
+			"lightSeele/1",
+			"seele/1"
+		],
+		"id": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831",
+		"network": {
+			"localAddress": "127.0.0.1:55239",
+			"remoteAddress": "127.0.0.1:8058"
+		},
+		"protocols": {
+			"lightSeele": "handshake",
+			"seele": "handshake"
+		},
+		"shard": 2
+	}
 ]
 
 Type:RPC
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"network.GetPeersInfo","params":[],"id":2}' url
+curl -X POST --data '{"jsonrpc":"2.0","method":"network_getPeersInfo","params":[],"id":2}' url
 
 // Result
 {
     "jsonrpc": "2.0",
     "id": 2,
     "result": [
-        {
-            "id": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831",
-            "caps": [
-                "seele/1"
-            ],
-            "network": {
-                "localAddress": "127.0.0.1:39007",
-                "remoteAddress": "127.0.0.1:61137"
-            },
-            "protocols": {
-                "seele": {
-                    "version": 1,
-                    "difficulty": 8000000,
-                    "head": "5ac094fbbb5649b0087dec672820188f3da9f930500c8abe3f782be0416b0a2b"
-                }
-            },
-            "shard": 2
-        }
-    ]
+              	{
+              		"caps": [
+              			"lightSeele/1",
+              			"seele/1"
+              		],
+              		"id": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831",
+              		"network": {
+              			"localAddress": "127.0.0.1:55239",
+              			"remoteAddress": "127.0.0.1:8058"
+              		},
+              		"protocols": {
+              			"lightSeele": "handshake",
+              			"seele": "handshake"
+              		},
+              		"shard": 2
+              	}
+              ]
 }
 ```
 ***
