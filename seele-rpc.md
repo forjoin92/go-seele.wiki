@@ -31,18 +31,22 @@ Currently, there are several RPCs with different namespaces：
 - `debug`:node debugging
 
 ## JSON-RPC Contents
-- [Base API](#seele)
+- [seele](#seele)
   - [GetInfo](#getinfo)
   - [GetBalance](#getbalance)
   - [AddTx](#addtx)
   - [GetAccountNonce](#getaccountnonce)
   - [GetBlockHeight](#getblockheight)
   - [GetBlock](#getblock)
+  - [GetBlockByHash](#getblockbyhash)
+  - [GetBlockByHeight](#getblockbyheight)
   - [Call](#call)
   - [GetLogs](#getlogs)
 - [txpool](#txpool)
   - [GetBlockTransactionCount](#getblocktransactioncount)
   - [GetTransactionByBlockIndex](#gettransactionbyblockindex)
+  - [GetTransactionByBlockHeightAndIndex](#gettransactionbyblockheightandindex)
+  - [GetTransactionByBlockHashAndIndex](#gettransactionbyblockhashandindex)
   - [GetTransactionByHash](#gettransactionbyhash)
   - [GetReceiptByTxHash](#getreceiptbytxhash)
   - [GetDebtByHash](#getdebtbyhash)
@@ -66,7 +70,8 @@ Currently, there are several RPCs with different namespaces：
   - [GetTxPoolTxCount](#gettxpooltxcount)
   - [GetPendingTransactions](#getpendingtransactions)
   - [GetPendingDebts](#getpendingdebts)
-  - [dumpHeap](#dumpheap)
+  - [DumpHeap](#dumpheap)
+  - [GetTPS](#gettps)
 
 ### seele
 RPC collection provided for public for blockchain node and transaction manipulation.
@@ -82,7 +87,7 @@ This method returns information such as basic account address and current block 
 
 ##### Parameters
 
-- `address, a`:`string` - address for client to request (default: "127.0.0.1:8027")
+none
 
 ##### Returns
 
@@ -122,8 +127,7 @@ This method returns the account balance. If the account flag is null, the node a
 
 ##### Parameters
 
-- `address, a`:`string` - address for client to request (default: "127.0.0.1:8027")
-- `account`:`string` - wallet address
+none
 
 ##### Returns
 
@@ -157,7 +161,6 @@ This method submits a transaction to the node.
 
 ##### Parameters
 
-- `address, a`:`string` - address for client to request (default: "127.0.0.1:8027")
 - `from`:`types.Transaction.Data.From` - transaction 'from' address
 - `to`:`types.Transaction.Data.To` - transaction 'to' address
 - `amount`:`types.Transaction.Data.Amount` - transaction amount
@@ -181,7 +184,21 @@ This method submits a transaction to the node.
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"seele_addTx","params":[{"Data":{"From":"0x0a57a2714e193b7ac50475ce625f2dcfb483d741","To":"0x4c10f2cd2159bb432094e3be7e17904c2b4aeb21","Amount":0,"AccountNonce":0,"Fee":0}}],"id":1}' url
+curl -X POST --data '{"jsonrpc":"2.0","method":"seele_addTx","params":[{
+        "Hash": "0xe2648efdfe6eb6a1d4beb2461e2dff3ee9584fb14bc3ae15b38f612c617e12ae",
+        "Data": {
+                "From": "0x4c10f2cd2159bb432094e3be7e17904c2b4aeb21",
+                "To": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831",
+                "Amount": 20000,
+                "AccountNonce": 21,
+                "Fee": 1,
+                "Timestamp": 0,
+                "Payload": ""
+        },
+        "Signature": {
+                "Sig": "RnlFViK1RAUs9UB5WCesa6W5f9qmuFvqnM7W+9W1iUwsPIguyUI1S0fm8ysrJ4ZeL/Hx/GFEq5FGn1guvySVPQE="
+        }
+}],"id":1}
 
 // Result
 {
@@ -198,12 +215,10 @@ This method is used to obtain the nonce of the address.
 
 | Type | Template|
 |-------|-------|
-| Console | `client.exe getnonce -a <rpc address> --account 0x<public address>` |
 | RPC | `{"jsonrpc":"2.0","method":"seele_getAccountNonce","params":[string],"id":1}` |
 
 ##### Parameters
 
-- `address, a`:`string` - address for client to request (default: "127.0.0.1:8027")
 - `account`:`string` - wallet address
 
 ##### Returns
@@ -230,12 +245,11 @@ This method is used to obtain the height of the blockchain.
 
 | Type | Template|
 |-------|-------|
-| Console | `client.exe getblockheight -a <rpc address>` |
 | RPC | `{"jsonrpc":"2.0","method":"seele_getBlockHeight","params":[string],"id":1}` |
 
 ##### Parameters
 
-- `address, a`:`string` - address for client to request (default: "127.0.0.1:8027")
+none
 
 ##### Returns
 
@@ -261,12 +275,10 @@ This method is used to obtain the block content based on block height or block h
 
 | Type | Template|
 |-------|-------|
-| Console | `client.exe getblock --height -1 -f=true -a <rpc address>` |
 | RPC | `{"jsonrpc":"2.0","method":"seele_getBlock","params":[GetBlockByHeightRequest],"id":1}` |
 
 ##### Parameters
 
-- `address, a`:`string` - address for client to request (default: "127.0.0.1:8027")
 - `hash`:`string` - block hash
 - `height`:`string` - block height
 - `fulltx, f`:`boll` - whether to include detailed transaction information 
@@ -274,6 +286,14 @@ This method is used to obtain the block content based on block height or block h
 ##### Returns
 
 - `debts`:`array` - debts in block
+- `Hash`:`string` - debts hash
+- `Data`:`json` - debts data
+- `TxHash`:`string` - txhash in debt
+- `Shard`:`int` - shard number of seele node where debts on
+- `Account`:`array` - debt account
+- `Amount`:`int64` - debt amount
+- `Fee`:`int64` - debt fee
+- `Code`:`string` - debt code
 - `hash`:`string` - block hash
 - `header`:`json` - block header
 - `CreateTimestamp`:`uint64` - create timestamp
@@ -299,57 +319,365 @@ This method is used to obtain the block content based on block height or block h
 - `timestamp`:`big.Int` - timestamp
 - `to`:`string` - transaction receiver
 - `txDebts`:`array` - transaction debts
+- `Data`:`json` - txDebts data
+- `Account`:`string` - transaction account
+- `Amount`:`int` - transaction amount
+- `Code`:`string` - transaction code
+- `Fee`:`int` - transaction fee
+- `Shard`:`int` - transaction shard number
+- `TxHash`:`string` - transaction hash
+- `Hash`:`string` - txDebts hash
 
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"seele_getBlock","params":["",4202,true],"id":1}' url
+curl -X POST --data '{"jsonrpc":"2.0","method":"seele_getBlock","params":["",10368,true],"id":1}' url
 
 // Result
 {
     "jsonrpc": "2.0",
     "id": 1,
     "result": {
-        "debts": [],
-        "hash": "0x0000015592fab87d6efa10e63d7722f6f359d90a1aff9e70930b291931c34922",
+        "debts": [
+            {
+                "Hash": "0x0da1ed893e7f0ca2558c193b3b82ed20575a6978bea5b14f282309c69fee368e",
+                "Data": {
+                    "TxHash": "0x58752f8aeb2c69dd2c32059d3ad8b2d3d860c6d92aa2b3b30ff985e564f60fae",
+                    "Shard": 2,
+                    "Account": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831",
+                    "Amount": 10000,
+                    "Fee": 0,
+                    "Code": ""
+                }
+            }
+        ],
+        "hash": "0x000002069d9de64bad509239e2a121afbf7de183576457a1d1fb077d19fa3e8c",
         "header": {
-            "PreviousBlockHash": "0x0000020ee7950b6e3e2fcc15f2dc7ef635ea612085be2cd973029aeadfc5af8a",
+            "PreviousBlockHash": "0x000001cba2c0b82402b3d2d2ad49f50ca0b21aee18c8123486377b2ec93aa0e0",
             "Creator": "0x4c10f2cd2159bb432094e3be7e17904c2b4aeb21",
-            "StateHash": "0xdd0b0fc6605bbb2e76b8c22ccd466ea5eaa1a80e4860fbdf971be58ded3d782b",
-            "TxHash": "0x52513b3993d3298127b16ee381a57a2b51a32c12646086b8e4b9b1138ba8a9b6",
-            "ReceiptHash": "0x45a6b67de4024b067bc66f6138922adaf41478942f41be8f7fd9dd14662f9c5e",
-            "TxDebtHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "StateHash": "0x8af14975f636ace27571cfcdcd9a1a1b4a5b15228977cf6207e82f63abf96ffd",
+            "TxHash": "0xdb00575ff0cc0de89bd6c1799d37e5f600687963785176ca76e81bebfde6a03f",
+            "ReceiptHash": "0x02fa1d68e7bbf0b833f6e8719efb11b32c7f760e4ae050a4f9b58b8dd8ad1620",
+            "TxDebtHash": "0x58d7c36b25a715f5076ccb878940920f6bb333ab142287452509f881103960d2",
             "DebtHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
-            "Difficulty": 6429832,
-            "Height": 4202,
-            "CreateTimestamp": 1538112850,
-            "Nonce": 3672263190368380473,
+            "Difficulty": 6563003,
+            "Height": 10368,
+            "CreateTimestamp": 1539050098,
+            "Nonce": 17825487295277268182,
             "ExtraData": ""
         },
-        "totalDifficulty": 28094691864,
+        "totalDifficulty": 68985339754,
         "transactions": [
             {
                 "accountNonce": 0,
                 "amount": 150000000,
                 "fee": 0,
                 "from": "0x0000000000000000000000000000000000000000",
-                "hash": "0x81352b31ae84c8ede456013b8bb62718ca9a6623a7ceb9bfba8ca140b8ca144c",
+                "hash": "0x5c5c72b14ff8599cdd70c85c090ff74d4db0a5e2a9dbb5a702c31200de8245ae",
                 "payload": "",
-                "timestamp": 1538112850,
+                "timestamp": 1539050098,
                 "to": "0x4c10f2cd2159bb432094e3be7e17904c2b4aeb21"
             },
             {
-                "accountNonce": 3,
+                "accountNonce": 9,
                 "amount": 10000,
                 "fee": 1,
                 "from": "0x4c10f2cd2159bb432094e3be7e17904c2b4aeb21",
-                "hash": "0xbd2ca4f9869c714e589ad6a3b16731c8cb066de40d0e27e220cc1e014577baff",
+                "hash": "0x0b30a6edf95a16933a0a77ffd3eb15680d4e3cb79466f21c1181c013a68eae62",
                 "payload": "",
                 "timestamp": 0,
-                "to": "0x16fba5fcb9bc4ee7c3b7fed667e41c9a0248da71"
+                "to": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831"
             }
         ],
-        "txDebts": []
+        "txDebts": [
+            {
+                "Hash": "0xe1c24a636a7c27aea7c384f6eb61eb49168129105f4c081ffa8ca7e77198b3f6",
+                "Data": {
+                    "TxHash": "0x0b30a6edf95a16933a0a77ffd3eb15680d4e3cb79466f21c1181c013a68eae62",
+                    "Shard": 2,
+                    "Account": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831",
+                    "Amount": 10000,
+                    "Fee": 0,
+                    "Code": ""
+                }
+            }
+        ]
+    }
+}
+```
+***
+
+#### GetBlockByHash
+
+This method is used to obtain the block content based on block hash.
+
+| Type | Template|
+|-------|-------|
+| RPC | `{"jsonrpc":"2.0","method":"seele_getBlockByHash","params":[GetBlockByHeightRequest],"id":1}` |
+
+##### Parameters
+
+- `hash`:`string` - block hash
+- `height`:`string` - block height
+- `fulltx, f`:`boll` - whether to include detailed transaction information 
+
+##### Returns
+
+- `debts`:`array` - debts in block
+- `Hash`:`string` - debts hash
+- `Data`:`json` - debts data
+- `TxHash`:`string` - txhash in debt
+- `Shard`:`int` - shard number of seele node where debts on
+- `Account`:`array` - debt account
+- `Amount`:`int64` - debt amount
+- `Fee`:`int64` - debt fee
+- `Code`:`string` - debt code
+- `hash`:`string` - block hash
+- `header`:`json` - block header
+- `CreateTimestamp`:`uint64` - create timestamp
+- `Creator`:`string` - creator address
+- `DebtHash`:`string` - debts hash
+- `Difficulty`:`big.Int` - block difficulty
+- `ExtraData`:`string` - extra data
+- `Height`:`unit64` - block height
+- `Nonce`:`unit64` - block nonce
+- `PreviousBlockHash`:`string` - previous block hash
+- `ReceiptHash`:`string` - Receipts hash
+- `stateHash`:`string` - state tree hash
+- `TxDebtHash`:`string` - debts hash
+- `TxHash`:`string` - tx hash
+- `totalDifficulty`:`big.Int` - total difficulty
+- `transactions`:`array` - transaction array
+- `accountNonce`:`unit64` - account nonce
+- `amount`:`Int` - transaction amount
+- `fee`:`Int` - transaction fee
+- `from`:`string` - transaction provider
+- `hash`:`string` - transaction hash
+- `payload`:`array` - transaction payload
+- `timestamp`:`big.Int` - timestamp
+- `to`:`string` - transaction receiver
+- `txDebts`:`array` - transaction debts
+- `Data`:`json` - txDebts data
+- `Account`:`string` - transaction account
+- `Amount`:`int` - transaction amount
+- `Code`:`string` - transaction code
+- `Fee`:`int` - transaction fee
+- `Shard`:`int` - transaction shard number
+- `TxHash`:`string` - transaction hash
+- `Hash`:`string` - txDebts hash
+
+##### Example
+```js
+// Request
+curl -X POST --data '{"jsonrpc":"2.0","method":"seele_getBlockByHash","params":["0x000002069d9de64bad509239e2a121afbf7de183576457a1d1fb077d19fa3e8c",true],"id":1}' url
+
+// Result
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "debts": [
+            {
+                "Hash": "0x0da1ed893e7f0ca2558c193b3b82ed20575a6978bea5b14f282309c69fee368e",
+                "Data": {
+                    "TxHash": "0x58752f8aeb2c69dd2c32059d3ad8b2d3d860c6d92aa2b3b30ff985e564f60fae",
+                    "Shard": 2,
+                    "Account": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831",
+                    "Amount": 10000,
+                    "Fee": 0,
+                    "Code": ""
+                }
+            }
+        ],
+        "hash": "0x000002069d9de64bad509239e2a121afbf7de183576457a1d1fb077d19fa3e8c",
+        "header": {
+            "PreviousBlockHash": "0x000001cba2c0b82402b3d2d2ad49f50ca0b21aee18c8123486377b2ec93aa0e0",
+            "Creator": "0x4c10f2cd2159bb432094e3be7e17904c2b4aeb21",
+            "StateHash": "0x8af14975f636ace27571cfcdcd9a1a1b4a5b15228977cf6207e82f63abf96ffd",
+            "TxHash": "0xdb00575ff0cc0de89bd6c1799d37e5f600687963785176ca76e81bebfde6a03f",
+            "ReceiptHash": "0x02fa1d68e7bbf0b833f6e8719efb11b32c7f760e4ae050a4f9b58b8dd8ad1620",
+            "TxDebtHash": "0x58d7c36b25a715f5076ccb878940920f6bb333ab142287452509f881103960d2",
+            "DebtHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "Difficulty": 6563003,
+            "Height": 10368,
+            "CreateTimestamp": 1539050098,
+            "Nonce": 17825487295277268182,
+            "ExtraData": ""
+        },
+        "totalDifficulty": 68985339754,
+        "transactions": [
+            {
+                "accountNonce": 0,
+                "amount": 150000000,
+                "fee": 0,
+                "from": "0x0000000000000000000000000000000000000000",
+                "hash": "0x5c5c72b14ff8599cdd70c85c090ff74d4db0a5e2a9dbb5a702c31200de8245ae",
+                "payload": "",
+                "timestamp": 1539050098,
+                "to": "0x4c10f2cd2159bb432094e3be7e17904c2b4aeb21"
+            },
+            {
+                "accountNonce": 9,
+                "amount": 10000,
+                "fee": 1,
+                "from": "0x4c10f2cd2159bb432094e3be7e17904c2b4aeb21",
+                "hash": "0x0b30a6edf95a16933a0a77ffd3eb15680d4e3cb79466f21c1181c013a68eae62",
+                "payload": "",
+                "timestamp": 0,
+                "to": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831"
+            }
+        ],
+        "txDebts": [
+            {
+                "Hash": "0xe1c24a636a7c27aea7c384f6eb61eb49168129105f4c081ffa8ca7e77198b3f6",
+                "Data": {
+                    "TxHash": "0x0b30a6edf95a16933a0a77ffd3eb15680d4e3cb79466f21c1181c013a68eae62",
+                    "Shard": 2,
+                    "Account": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831",
+                    "Amount": 10000,
+                    "Fee": 0,
+                    "Code": ""
+                }
+            }
+        ]
+    }
+}
+```
+***
+
+#### GetBlockByHeight
+
+This method is used to obtain the block content based on block height.
+
+| Type | Template|
+|-------|-------|
+| RPC | `{"jsonrpc":"2.0","method":"seele_getBlockByHeight","params":[GetBlockByHeightRequest],"id":1}` |
+
+##### Parameters
+
+- `hash`:`string` - block hash
+- `height`:`string` - block height
+- `fulltx, f`:`boll` - whether to include detailed transaction information 
+
+##### Returns
+
+- `debts`:`array` - debts in block
+- `Hash`:`string` - debts hash
+- `Data`:`json` - debts data
+- `TxHash`:`string` - txhash in debt
+- `Shard`:`int` - shard number of seele node where debts on
+- `Account`:`array` - debt account
+- `Amount`:`int64` - debt amount
+- `Fee`:`int64` - debt fee
+- `Code`:`string` - debt code
+- `hash`:`string` - block hash
+- `header`:`json` - block header
+- `CreateTimestamp`:`uint64` - create timestamp
+- `Creator`:`string` - creator address
+- `DebtHash`:`string` - debts hash
+- `Difficulty`:`big.Int` - block difficulty
+- `ExtraData`:`string` - extra data
+- `Height`:`unit64` - block height
+- `Nonce`:`unit64` - block nonce
+- `PreviousBlockHash`:`string` - previous block hash
+- `ReceiptHash`:`string` - Receipts hash
+- `stateHash`:`string` - state tree hash
+- `TxDebtHash`:`string` - debts hash
+- `TxHash`:`string` - tx hash
+- `totalDifficulty`:`big.Int` - total difficulty
+- `transactions`:`array` - transaction array
+- `accountNonce`:`unit64` - account nonce
+- `amount`:`Int` - transaction amount
+- `fee`:`Int` - transaction fee
+- `from`:`string` - transaction provider
+- `hash`:`string` - transaction hash
+- `payload`:`array` - transaction payload
+- `timestamp`:`big.Int` - timestamp
+- `to`:`string` - transaction receiver
+- `txDebts`:`array` - transaction debts
+- `Data`:`json` - txDebts data
+- `Account`:`string` - transaction account
+- `Amount`:`int` - transaction amount
+- `Code`:`string` - transaction code
+- `Fee`:`int` - transaction fee
+- `Shard`:`int` - transaction shard number
+- `TxHash`:`string` - transaction hash
+- `Hash`:`string` - txDebts hash
+
+##### Example
+```js
+// Request
+curl -X POST --data '{"jsonrpc":"2.0","method":"seele_getBlockByHeight","params":[10368,true],"id":1}' url
+
+// Result
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "debts": [
+            {
+                "Hash": "0x0da1ed893e7f0ca2558c193b3b82ed20575a6978bea5b14f282309c69fee368e",
+                "Data": {
+                    "TxHash": "0x58752f8aeb2c69dd2c32059d3ad8b2d3d860c6d92aa2b3b30ff985e564f60fae",
+                    "Shard": 2,
+                    "Account": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831",
+                    "Amount": 10000,
+                    "Fee": 0,
+                    "Code": ""
+                }
+            }
+        ],
+        "hash": "0x000002069d9de64bad509239e2a121afbf7de183576457a1d1fb077d19fa3e8c",
+        "header": {
+            "PreviousBlockHash": "0x000001cba2c0b82402b3d2d2ad49f50ca0b21aee18c8123486377b2ec93aa0e0",
+            "Creator": "0x4c10f2cd2159bb432094e3be7e17904c2b4aeb21",
+            "StateHash": "0x8af14975f636ace27571cfcdcd9a1a1b4a5b15228977cf6207e82f63abf96ffd",
+            "TxHash": "0xdb00575ff0cc0de89bd6c1799d37e5f600687963785176ca76e81bebfde6a03f",
+            "ReceiptHash": "0x02fa1d68e7bbf0b833f6e8719efb11b32c7f760e4ae050a4f9b58b8dd8ad1620",
+            "TxDebtHash": "0x58d7c36b25a715f5076ccb878940920f6bb333ab142287452509f881103960d2",
+            "DebtHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "Difficulty": 6563003,
+            "Height": 10368,
+            "CreateTimestamp": 1539050098,
+            "Nonce": 17825487295277268182,
+            "ExtraData": ""
+        },
+        "totalDifficulty": 68985339754,
+        "transactions": [
+            {
+                "accountNonce": 0,
+                "amount": 150000000,
+                "fee": 0,
+                "from": "0x0000000000000000000000000000000000000000",
+                "hash": "0x5c5c72b14ff8599cdd70c85c090ff74d4db0a5e2a9dbb5a702c31200de8245ae",
+                "payload": "",
+                "timestamp": 1539050098,
+                "to": "0x4c10f2cd2159bb432094e3be7e17904c2b4aeb21"
+            },
+            {
+                "accountNonce": 9,
+                "amount": 10000,
+                "fee": 1,
+                "from": "0x4c10f2cd2159bb432094e3be7e17904c2b4aeb21",
+                "hash": "0x0b30a6edf95a16933a0a77ffd3eb15680d4e3cb79466f21c1181c013a68eae62",
+                "payload": "",
+                "timestamp": 0,
+                "to": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831"
+            }
+        ],
+        "txDebts": [
+            {
+                "Hash": "0xe1c24a636a7c27aea7c384f6eb61eb49168129105f4c081ffa8ca7e77198b3f6",
+                "Data": {
+                    "TxHash": "0x0b30a6edf95a16933a0a77ffd3eb15680d4e3cb79466f21c1181c013a68eae62",
+                    "Shard": 2,
+                    "Account": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831",
+                    "Amount": 10000,
+                    "Fee": 0,
+                    "Code": ""
+                }
+            }
+        ]
     }
 }
 ```
@@ -365,7 +693,6 @@ This method is used to execute a given transaction on a statedb of a given block
 
 ##### Parameters
 
-- `address, a`:`string` - address for client to request (default: "127.0.0.1:8027")
 - `Height`:`int64` - block height (default: -1)
 - `payload`:`string` - transaction payload info
 - `to`:`string` - to address
@@ -379,7 +706,6 @@ This method is used to execute a given transaction on a statedb of a given block
 - `totalFee`:`int64` - transaction fee
 - `txhash`:`string` - transaction hash
 - `usedGas`:`int64` - transaction gas
-
 
 ##### Example
 When using the example below, the contract must be deployed first. The solidity code file:
@@ -430,7 +756,6 @@ This method gets the event logs by block height, the contract address, and the e
 
 ##### Parameters
 
-- `address, a`:`string` - address for client to request (default: "127.0.0.1:8027")
 - `height`:`int64` - block height (default: -1)
 - `contract`:`string` - contract code in hex
 - `topic`:`string` - topic
@@ -494,7 +819,6 @@ This method is used to obtain the number of transactions in the transaction pool
 
 ##### Parameters
 
-- `address, a`:`string` - address for client to request (default: "127.0.0.1:8027")
 - `hash`:`string` - hash value in hex
 - `height`:`int64` - block height (default: -1)
 
@@ -518,7 +842,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"txpool_getBlockTransactionCount"
 
 #### GetTransactionByBlockIndex
 
-This method is used to obtain the transaction content based on block height and transaction index.
+This method is used to obtain the transaction content based on block height or hash and transaction index.
 
 | Type | Template|
 |-------|-------|
@@ -526,8 +850,7 @@ This method is used to obtain the transaction content based on block height and 
 
 ##### Parameters
 
-- `address, a`:`string` - address for client to request (default: "127.0.0.1:8027")
-- `hash`:`string` - block height
+- `hash`:`string` - block hash
 - `height`:`int` - block height (default: -1)
 - `index`:`int` - transaction index, start with 0 (default: 0)
 
@@ -565,6 +888,100 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"txpool_getTransactionByBlockInde
 ```
 ***
 
+#### GetTransactionByBlockHeightAndIndex
+
+This method is used to obtain the transaction content based on block height and transaction index.
+
+| Type | Template|
+|-------|-------|
+| RPC | `{"jsonrpc":"2.0","method":"txpool_getTransactionByBlockHeightAndIndex","params":[GetTxByBlockHeightAndIndexRequest],"id":1}` |
+
+##### Parameters
+
+- `height`:`int` - block height (default: -1)
+- `index`:`int` - transaction index, start with 0 (default: 0)
+
+##### Returns
+
+- `accountNonce`:`unit64` - account nonce
+- `amount`:`Int` - transaction amount
+- `fee`:`Int` - transaction fee
+- `from`:`string` - transaction provider
+- `to`:`string` - transaction receiver
+- `hash`:`string` - transaction hash
+- `payload`:`array` - transaction payload
+- `timestamp`:`string` - transaction timestamp
+
+##### Example
+```js
+// Request
+curl -X POST --data '{"jsonrpc":"2.0","method":"txpool_getTransactionByBlockHeightAndIndex","params":[4202, 1],"id":1}' url
+
+// Result
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "accountNonce": 3,
+        "amount": 10000,
+        "fee": 1,
+        "from": "0x4c10f2cd2159bb432094e3be7e17904c2b4aeb21",
+        "hash": "0xbd2ca4f9869c714e589ad6a3b16731c8cb066de40d0e27e220cc1e014577baff",
+        "payload": "",
+        "timestamp": 0,
+        "to": "0x16fba5fcb9bc4ee7c3b7fed667e41c9a0248da71"
+    }
+}
+```
+***
+
+#### GetTransactionByBlockHashAndIndex
+
+This method is used to obtain the transaction content based on block height and transaction index.
+
+| Type | Template|
+|-------|-------|
+| RPC | `{"jsonrpc":"2.0","method":"txpool_getTransactionByBlockHashAndIndex","params":[GetTxByBlockHeightAndIndexRequest],"id":1}` |
+
+##### Parameters
+
+- `hash`:`string` - block hash
+- `index`:`int` - transaction index, start with 0 (default: 0)
+
+##### Returns
+
+- `accountNonce`:`unit64` - account nonce
+- `amount`:`Int` - transaction amount
+- `fee`:`Int` - transaction fee
+- `from`:`string` - transaction provider
+- `to`:`string` - transaction receiver
+- `hash`:`string` - transaction hash
+- `payload`:`array` - transaction payload
+- `timestamp`:`string` - transaction timestamp
+
+##### Example
+```js
+// Request
+curl -X POST --data '{"jsonrpc":"2.0","method":"txpool_getTransactionByBlockHashAndIndex","params":["0x0000015592fab87d6efa10e63d7722f6f359d90a1aff9e70930b291931c34922", 1],"id":1}' url
+
+// Result
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "accountNonce": 3,
+        "amount": 10000,
+        "fee": 1,
+        "from": "0x4c10f2cd2159bb432094e3be7e17904c2b4aeb21",
+        "hash": "0xbd2ca4f9869c714e589ad6a3b16731c8cb066de40d0e27e220cc1e014577baff",
+        "payload": "",
+        "timestamp": 0,
+        "to": "0x16fba5fcb9bc4ee7c3b7fed667e41c9a0248da71"
+    }
+}
+```
+***
+
 #### GetTransactionByHash
 This method returns tx information by hash.
 
@@ -575,7 +992,6 @@ This method returns tx information by hash.
 ##### Parameters
 
 - `hash`:`string` - hash value in hex
-- `address, a`:`string` - address for client to request (default: "127.0.0.1:8027")
 
 ##### Returns
 
@@ -630,7 +1046,6 @@ This method is used to obtain the receipt contents based on transaction hash.
 
 ##### Parameters
 
-- `address, a`:`string` - address for client to request (default: "127.0.0.1:8027")
 - `hash`:`string` - hash value in hex
 
 ##### Returns
@@ -642,8 +1057,6 @@ This method is used to obtain the receipt contents based on transaction hash.
 - `totalFee`:`int` - transaction fee
 - `txhash`:`string` - transaction hash
 - `usedGas`:`int` - transaction gas
-
-
 
 ##### Example
 ```js
@@ -676,20 +1089,56 @@ This method is used to obtain the receipt contents based on transaction hash.
 
 ##### Parameters
 
-- `address, a`:`string` - address for client to request (default: "127.0.0.1:8027")
 - `hash`:`string` - hash value in hex
 
 ##### Returns
 
-
+- `blockHash`:`string` - block hash of the debt on
+- `blockHeight`:`int64` - block height of the debt on
+- `debt`:`json` - debt json
+- `Data`:`json` - debt data
+- `Account`:`string` - debt account
+- `Amount`:`int64` - debt amount
+- `Code`:`string` - debt code
+- `Fee`:`int64` - debt fee
+- `Shard`:`int` - shard number of seele node where debts on
+- `TxHash`:`string` - txhash in debt
+- `Hash`:`string` - debts hash
+- `debtIndex`:`json` - debt index json
+- `BlockHash`:`string` - block hash of the debt on
+- `Index`:`string` - debt index of the block debts
+- `status`:`string` - debt status
 
 ##### Example
 ```js
 // Request
-curl -X POST --data '{"jsonrpc":"2.0","method":"txpool_getDebtByHash","params":[],"id":1}' url
+curl -X POST --data '{"jsonrpc":"2.0","method":"txpool_getDebtByHash","params":[0x0da1ed893e7f0ca2558c193b3b82ed20575a6978bea5b14f282309c69fee368e],"id":1}' url
 
 // Result
-
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "blockHash": "0x000001a8946d75258f9e269d516e797779ca6bd4b190c701f81456c60958c688",
+        "blockHeight": 1112,
+        "debt": {
+            "Hash": "0x0da1ed893e7f0ca2558c193b3b82ed20575a6978bea5b14f282309c69fee368e",
+            "Data": {
+                "TxHash": "0x58752f8aeb2c69dd2c32059d3ad8b2d3d860c6d92aa2b3b30ff985e564f60fae",
+                "Shard": 2,
+                "Account": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831",
+                "Amount": 10000,
+                "Fee": 0,
+                "Code": ""
+            }
+        },
+        "debtIndex": {
+            "BlockHash": "0x000001a8946d75258f9e269d516e797779ca6bd4b190c701f81456c60958c688",
+            "Index": 0
+        },
+        "status": "block"
+    }
+}
 ```
 ***
 
@@ -891,7 +1340,7 @@ This method starts the miner with an input number of threads.
 
 ##### Returns
 
-none
+- `result`:`bool` - true or false
 
 ##### Example
 ```js
@@ -921,7 +1370,7 @@ none
 
 ##### Returns
 
-none
+- `result`:`bool` - true or false
 
 ##### Example
 ```js
@@ -951,7 +1400,7 @@ none
 
 ##### Returns
 
-none
+- `result`:`string` - miner status
 
 ##### Example
 ```js
@@ -1009,7 +1458,7 @@ This method is used to set the threads of miner consensus.
 
 ##### Returns
 
-- `result`:`int` - threads
+- `result`:`bool` - true or false
 
 ##### Example
 ```js
@@ -1039,7 +1488,7 @@ This method is used to set the coinbase
 
 ##### Returns
 
-- none
+- `result`:`bool` - true or false
 
 ##### Example
 ```js
@@ -1065,11 +1514,11 @@ This method returns engine information of miner
 
 ##### Parameters
 
-- `address, a`:`string` address for client to request (default: "127.0.0.1:8027")
+none
 
 ##### Returns
 
-- none
+none
 
 ##### Example
 ```js
@@ -1086,6 +1535,116 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"miner_getEngineInfo","params":[]
 
 ### debug
 RPC collection provided for internal debugging.
+***
+
+#### PrintBlock
+
+This method is used to print block information in dump format based on block height.
+
+| Type | Template|
+|-------|-------|
+| RPC | `{"jsonrpc":"2.0","method":"debug_printBlock","params":[int64],"id":2}` |
+
+##### Parameters
+
+- `height`:`int64` - block height
+
+##### Returns
+
+- `HeaderHash`:`string` - block header hash
+- `Header`:`json` - block header
+- `PreviousBlockHash`:`string` - previous block hash
+- `Creator`:`string` - block creator
+- `StateHash`:`string` - state hash
+- `TxHash`:`string` - transactions hash
+- `ReceiptHash`:`string` - receipts hash
+- `TxDebtHash`:`string` - transaction debts hash
+- `DebtHash`:`string` - debts hash
+- `Difficulty`:`string` - block td
+- `Height`:`int64` - block height
+- `CreateTimestamp`:`string` - create timestamp
+- `Nonce`:`int64` - block nonce
+- `ExtraData`:`string` - extra data
+- `Transactions`:`array` - transactions on block
+- `Hash`:`string` - transaction hash
+- `Data`:`string` - transaction data
+- `From`:`string` - amount sender
+- `To`:`string` - amount receiver
+- `Amount`:`int64` - transaction amount
+- `AccountNonce`:`int64` - account nonce
+- `Fee`:`int64` - transaction fee
+- `Timestamp`:`int64` - transaction timestamp
+- `Payload`:`string` - payload
+- `Signature`:`json` - transaction signature json
+- `Sig`:`string` - transaction sig
+- `Debts`:`array` - dump format of block information
+- `Hash`:`string` - debts hash
+- `Data`:`json` - debts data
+- `TxHash`:`string` - txhash in debt
+- `Shard`:`int` - shard number of seele node where debts on
+- `Account`:`array` - debt account
+- `Amount`:`int64` - debt amount
+- `Fee`:`int64` - debt fee
+- `Code`:`string` - debt code
+
+##### Example
+```js
+// Request
+curl -X POST --data '{"jsonrpc":"2.0","method":"debug.PrintBlock","params":[10368],"id":2}' url
+
+// Result
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "HeaderHash": "0x000001a8946d75258f9e269d516e797779ca6bd4b190c701f81456c60958c688",
+        "Header": {
+            "PreviousBlockHash": "0x000001f2ba4bc08c6a39fb35fa193698f35066c6ca14ca773b944eae25a6c360",
+            "Creator": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831",
+            "StateHash": "0x875cd1618715a8414eb48f957b8a92b70699a9b3a94848d92da2fa278494ecc3",
+            "TxHash": "0x390b401fa139861dcc7b7d78f18b043672a729b6d688b8cba38946b2b4114bb9",
+            "ReceiptHash": "0x62db1441782a734fa65ee8f0678a8dd028fc813a11e4784ad24b596f5a071f01",
+            "TxDebtHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "DebtHash": "0x5b240a1f3d6369489307fee52be9bc759312f873bde832bda975ee774ecacfaa",
+            "Difficulty": 6348338,
+            "Height": 1112,
+            "CreateTimestamp": 1539147474,
+            "Nonce": 16880251435180988161,
+            "ExtraData": ""
+        },
+        "Transactions": [
+            {
+                "Hash": "0x8bb8afe4222ed759af503ab95417015321b4992c7913b440f1be47536929d3b4",
+                "Data": {
+                    "From": "0x0000000000000000000000000000000000000000",
+                    "To": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831",
+                    "Amount": 150000000,
+                    "AccountNonce": 0,
+                    "Fee": 0,
+                    "Timestamp": 1539147474,
+                    "Payload": ""
+                },
+                "Signature": {
+                    "Sig": ""
+                }
+            }
+        ],
+        "Debts": [
+            {
+                "Hash": "0x0da1ed893e7f0ca2558c193b3b82ed20575a6978bea5b14f282309c69fee368e",
+                "Data": {
+                    "TxHash": "0x58752f8aeb2c69dd2c32059d3ad8b2d3d860c6d92aa2b3b30ff985e564f60fae",
+                    "Shard": 2,
+                    "Account": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831",
+                    "Amount": 10000,
+                    "Fee": 0,
+                    "Code": ""
+                }
+            }
+        ]
+    }
+}
+```
 ***
 
 #### GetTxPoolContent
@@ -1231,7 +1790,14 @@ none
 
 ##### Returns
 
-
+- `Data`:`json` - debt data
+- `Account`:`array` - debt account
+- `Amount`:`int64` - debt amount
+- `Code`:`string` - debt code
+- `Fee`:`int64` - debt fee
+- `Shard`:`int` - shard number of seele node where debts on
+- `TxHash`:`string` - txhash in debt
+- `Hash`:`string` - debts hash
 
 ##### Example
 ```js
@@ -1239,11 +1805,23 @@ none
 curl -X POST --data '{"jsonrpc":"2.0","method":"debug_getPendingDebts","params":[],"id":2}' url
 
 // Result
-
+[
+        {
+                "Data": {
+                        "Account": "0x0ea2a45ab5a909c309439b0e004c61b7b2a3e831",
+                        "Amount": 10000,
+                        "Code": "",
+                        "Fee": 0,
+                        "Shard": 2,
+                        "TxHash": "0x049305964eac1c62b19f0a6a0841b1d24683c4c4f9a3f23c69c87dcca9ec3e28"
+                },
+                "Hash": "0xdcf8489c27e934c3f289c4a1d843b86dbd3445e8943903613ce640d7fb043e87"
+        }
+]
 ```
 ***
 
-#### dumpHeap
+#### DumpHeap
 
 This method dump heap for profiling and returns the file path.
 
@@ -1269,6 +1847,44 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"debug_dumpHeap","params":[],"id"
     "jsonrpc":"2.0",
     "id":2,
     "result":"C:\Users\dell-2\.seele\heap.dump"
+}
+```
+***
+
+#### GetTPS
+
+This method returns TPS of seele node.
+
+| Type | Template|
+|-------|-------|
+| RPC | `{"jsonrpc":"2.0","method":"debug_getTPS","params":[],"id":2}` |
+
+##### Parameters
+
+none
+
+##### Returns
+
+- `StartHeight`:`int64` start height
+- `EndHeight`:`int64` end height
+- `Count`:`int` tps
+- `Duration`:`int` elapsed time from start height to end height
+
+##### Example
+```js
+// Request
+curl -X POST --data '{"jsonrpc":"2.0","method":"debug_dumpHeap","params":[],"id":2}' url
+
+// Result
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "StartHeight": 13929,
+        "EndHeight": 13941,
+        "Count": 0,
+        "Duration": 166
+    }
 }
 ```
 ***
