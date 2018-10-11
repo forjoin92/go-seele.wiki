@@ -198,7 +198,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"seele_addTx","params":[{
         "Signature": {
                 "Sig": "RnlFViK1RAUs9UB5WCesa6W5f9qmuFvqnM7W+9W1iUwsPIguyUI1S0fm8ysrJ4ZeL/Hx/GFEq5FGn1guvySVPQE="
         }
-}],"id":1}
+}],"id":1}'
 
 // Result
 {
